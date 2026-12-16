@@ -142,4 +142,12 @@ for (const row of expectedRows) {
 }
 assert.strictEqual((current.match(/<tr><td data-label="Materia">/g) || []).length, 44);
 
+
+for (const section of current.matchAll(/<section class="schedule-block" aria-labelledby="turno-(?:manana|tarde)">[\s\S]*?<\/section>/g)) {
+  const datesAndTimes = [...section[0].matchAll(/<td data-label="Día">(\d+)\/(\d+)<\/td><td data-label="Horario">(\d+):(\d+)<\/td>/g)]
+    .map((row) => Number(row[2])*1000000 + Number(row[1])*10000 + Number(row[3])*100 + Number(row[4]));
+  assert(datesAndTimes.length > 0, 'schedule must include times');
+  assert(datesAndTimes.every((value, i) => i === 0 || datesAndTimes[i-1] <= value), 'each shift must be sorted by date and time');
+}
+
 console.log('Completa Carrera archive and December schedule: all assertions passed');
