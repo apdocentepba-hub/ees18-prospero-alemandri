@@ -72,12 +72,74 @@ for (const row of [...morningRows, ...afternoonRows]) {
   assert(text.includes(row), `schedule page must preserve official row: ${row}`);
 }
 
-assert(home.includes('mesas-completa-carrera-octubre-2026.html'), 'home must link to the published schedule');
-assert(estudiantes.includes('mesas-completa-carrera-octubre-2026.html'), 'student/family hub must link to the published schedule');
-assert(home.includes('Período finalizado'), 'home must identify the October 2026 exam period as completed');
-assert(estudiantes.includes('Período finalizado'), 'student/family hub must identify the October 2026 exam period as completed');
-assert(!home.includes('Próximamente se publicarán los días y horarios de las mesas de examen.'), 'home must remove the old upcoming-schedule message');
-assert(!estudiantes.includes('Próximamente se publicarán los días y horarios de las mesas de examen.'), 'student/family hub must remove the old upcoming-schedule message');
 assert(!/Imprimir|Guardar como PDF/i.test(text), 'schedule page must not include print/PDF controls');
 
-console.log('completa-carrera-octubre-2026.test.js: all assertions passed');
+
+const currentName = 'mesas-completa-carrera-diciembre-2026.html';
+const current = read(currentName);
+const currentText = strip(current);
+const tramites = read('tramites.html');
+const sitemap = read('sitemap.xml');
+assert(current.includes('mesas-completa-carrera-octubre-2026.html'), 'the October archive must remain accessible');
+assert(text.includes('Período finalizado'), 'the archive must identify the October period as completed');
+assert(currentText.includes('Diciembre 2026') && currentText.includes('Turno Mañana') && currentText.includes('Turno Tarde'));
+assert(currentText.includes('23 mesas') && currentText.includes('21 mesas'));
+assert(currentText.includes('Materia Año Día Horario Profesor'));
+assert(!/Imprimir|Guardar como PDF/i.test(currentText));
+for (const page of [home, estudiantes, tramites]) {
+  assert(page.includes(currentName), 'the current schedule must be accessible');
+  assert(!page.includes('se publicará próximamente.'), 'the pending schedule notice must be removed');
+}
+assert(sitemap.includes(currentName));
+const expectedRows = [
+  "GEOGRAFIA 4º/5º 22/12 7:30 WOLGEMUTH",
+  "GEOGRAFIA 6º 22/12 7:30 OTERO",
+  "BIOLOGIA, GENETICA Y SOCIEDAD 6º 22/12 7:30 LUZZI",
+  "CONSTRUCCION DE LA CIUDADANIA 1º 22/12 7:30 CATOIRA",
+  "TALLER DE PRODUCCIÒN EN LENG 6º 22/12 7:30 CARBONARO",
+  "TALLER DE COMUNIC INSTITUC Y COMUNITA 6º 22/12 7:30 CARBONARO",
+  "AMBIENTE, DESAR Y SOCIEDAD 6º 22/12 7:30 LOPEZ PEREZ",
+  "MATEMATICA 4º/5º 22/12 7:30 VARGAS",
+  "PORTUGUES II Y III 5º/6º 22/12 7:30 GIL",
+  "INT. A LA FISICA 4º 22/12 9:50 FILIPIAK",
+  "QUIMICA 5º 22/12 9:50 FILIPIAK",
+  "HISTORIA 6º 22/12 7:30 VAZQUEZ",
+  "MATEMATICA 6º 28/12 7:30 BASUALDO/GROSS",
+  "LITERATURA 5º 28/12 7:30 ALFARO",
+  "HISTORIA 5º 28/12 9:50 CHACON",
+  "INGLES 5º/6º 28/12 7:30 VILLAGRA",
+  "ESTUDIOS INTERC I 5º 28/12 7:30 VILLAGRA",
+  "CS DE LA TIERRA 5º 28/12 7:30 LEAL",
+  "ARTE 6º 28/12 7:30 GARCIA",
+  "FILOSOFIA 6º 28/12 7:30 MILONE",
+  "EDUCACION FISICA 6º 28/12 8:00 FERNANDEZ",
+  "TRAB Y CIUDADNIA 6º 28/12 9:50 ACOSTA",
+  "INT A LA QUIMICA 4º 28/12 9:50 CURA",
+  "TALLER DE PROUDUC DEL LENGUAJE 6º 22/12 13:00 CARBONARO/ CROCE",
+  "COMUN Y TRANFORMAC SOCIO-COM SIGLO XXI 6º 22/12 13:00 CARBONARO/ CROCE",
+  "CS DE LA TIERRA 5º 22/12 13:00 AVILA",
+  "FUND DE LA QUIMICA 5º 22/12 13:00 CURA",
+  "FRANCES III 6º 22/12 13:00 LOMBAN",
+  "SOCIOLOGIA 5º 22/12 15:00 LATRECCHIAMA",
+  "FISICA 5º 22/12 13:00 LUJAN",
+  "HISTORIA 4º 22/12 15:00 CRUZ",
+  "MATEMATICA 4º/6º 22/12 13:00 MARTINEZ FIGUEREDO",
+  "MATEMATICA 3º 22/12 13:00 CAMPOS",
+  "LITERATURA 5º 22/12 13:00 ZURITA",
+  "LITERATURA 6º 22/12 13:00 ALEGRETTI",
+  "PROYECTO DE INVESTIG EN CS SOCIALES 6º 22/12 13:00 KASSMANN",
+  "TRABAJO Y CIUDADANIA 6º 28/12 13:00 ACOSTA",
+  "BIOLOGIA, GENETICA Y SOC 6º 28/12 15:00 LUZZI",
+  "ARTE 6º 28/12 13:00 MATEOS",
+  "AMBIENTE, DESAR Y SOC 6º 28/12 13:00 VENEGAS",
+  "FILOSOFIA 6º 28/12 15:00 SOTO",
+  "HISTORIA 5º 28/12 13:00 DESCALZO",
+  "EDUCACION FISICA 6º 28/12 13:00 PEREZ",
+  "GEOGRAFIA 2º 28/12 15:00 REYNOSO"
+];
+for (const row of expectedRows) {
+  assert(currentText.includes(row), 'December schedule must preserve row: ' + row);
+}
+assert.strictEqual((current.match(/<tr><td data-label="Materia">/g) || []).length, 44);
+
+console.log('Completa Carrera archive and December schedule: all assertions passed');
